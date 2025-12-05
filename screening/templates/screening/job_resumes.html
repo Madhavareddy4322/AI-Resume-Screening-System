@@ -1,0 +1,70 @@
+{% extends "screening/base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h2 class="h4 mb-1">Resumes for: {{ job.title }}</h2>
+                <p class="text-muted mb-0">
+                    Total candidates: {{ resumes|length }}
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'job_resumes_export' job.id %}" class="btn btn-outline-success">
+                    Download CSV
+                </a>
+                <a href="{% url 'upload_resume' %}" class="btn btn-outline-primary">
+                    + Evaluate New Resume
+                </a>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Candidate</th>
+                            <th>Email</th>
+                            <th>Score</th>
+                            <th>Category</th>
+                            <th>Uploaded At</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for r in resumes %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ r.candidate_name|default:"Unknown" }}</td>
+                                <td>{{ r.candidate_email|default:"—" }}</td>
+                                <td>{{ r.score }}</td>
+                                <td>
+                                    {% if r.category == "STRONG" %}
+                                        <span class="badge bg-success">Strong</span>
+                                    {% elif r.category == "AVERAGE" %}
+                                        <span class="badge bg-warning text-dark">Average</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Weak</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ r.uploaded_at }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    No resumes evaluated for this job yet.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

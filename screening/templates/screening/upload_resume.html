@@ -1,0 +1,96 @@
+{% extends "screening/base.html" %}
+{% load form_extras %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Info / Steps -->
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100 border-0">
+            <div class="card-body">
+                <h2 class="card-title h4 mb-3">How It Works</h2>
+                <ol class="list-group list-group-numbered mb-3">
+                    <li class="list-group-item border-0 ps-0">
+                        Paste the <strong>Job Description</strong>.
+                    </li>
+                    <li class="list-group-item border-0 ps-0">
+                        (Optional) Select existing job or give a <strong>Job Title</strong>.
+                    </li>
+                    <li class="list-group-item border-0 ps-0">
+                        Fill candidate details and upload the <strong>PDF resume</strong>.
+                    </li>
+                    <li class="list-group-item border-0 ps-0">
+                        Click <strong>Evaluate</strong> to get a score &amp; skills.
+                    </li>
+                </ol>
+
+                <div class="alert alert-info small mb-0">
+                    <strong>Tip:</strong> Clear, skill-focused JDs give better scores
+                    (e.g. “Python, Django, REST API, MySQL”).
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h2 class="card-title h4 mb-3">Evaluate Resume Against Job</h2>
+
+                {% if form.errors %}
+                    <div class="alert alert-danger">
+                        <strong>There were some problems:</strong>
+                        {{ form.errors }}
+                    </div>
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.jd_text.label }}</label>
+                        {{ form.jd_text|add_class:"form-control" }}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">{{ form.job.label }}</label>
+                            {{ form.job|add_class:"form-select" }}
+                            <div class="form-text">Leave empty to create a new Job.</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">{{ form.job_title.label }}</label>
+                            {{ form.job_title|add_class:"form-control" }}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">{{ form.candidate_name.label }}</label>
+                            {{ form.candidate_name|add_class:"form-control" }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">{{ form.candidate_email.label }}</label>
+                            {{ form.candidate_email|add_class:"form-control" }}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">{{ form.resume_file.label }}</label>
+                        {{ form.resume_file|add_class:"form-control" }}
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <button type="submit" class="btn btn-primary px-4">
+                            Evaluate
+                        </button>
+                        <small class="text-muted">
+                            Uses TF-IDF + Cosine Similarity under the hood.
+                        </small>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

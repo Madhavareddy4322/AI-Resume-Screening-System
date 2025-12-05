@@ -1,0 +1,167 @@
+{% extends "screening/base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h2 class="h4 mb-1">Evaluation Result</h2>
+                        <p class="mb-0 text-muted">
+                            Candidate: <strong>{{ resume_record.candidate_name|default:"Unknown" }}</strong><br>
+                            Job: <strong>{{ resume_record.job.title }}</strong>
+                        </p>
+                    </div>
+
+                    {% if resume_record.category == "STRONG" %}
+                        <span class="badge bg-success fs-6">Strong Fit</span>
+                    {% elif resume_record.category == "AVERAGE" %}
+                        <span class="badge bg-warning text-dark fs-6">Average Fit</span>
+                    {% else %}
+                        <span class="badge bg-danger fs-6">Weak Fit</span>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Text Match Score (TF-IDF)</label>
+                    <div class="progress" style="height: 22px;">
+                        <div class="progress-bar
+                            {% if resume_record.category == 'STRONG' %}
+                                bg-success
+                            {% elif resume_record.category == 'AVERAGE' %}
+                                bg-warning text-dark
+                            {% else %}
+                                bg-danger
+                            {% endif %}"
+                            role="progressbar"
+                            style="width: {{ result.score_0_100 }}%;"
+                            aria-valuenow="{{ result.score_0_100 }}"
+                            aria-valuemin="0"
+                            aria-valuemax="100">
+                            {{ result.score_0_100 }}%
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Skills Coverage vs JD</label>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="progress flex-grow-1" style="height: 16px;">
+                            <div class="progress-bar bg-info"
+                                 role="progressbar"
+                                 style="width: {{ result.skills_coverage_percent }}%;"
+                                 aria-valuenow="{{ result.skills_coverage_percent }}"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100">
+                            </div>
+                        </div>
+                        <span class="fw-semibold">{{ result.skills_coverage_percent }}%</span>
+                    </div>
+                    <small class="text-muted">
+                        Percentage of JD skills found in the resume.
+                    </small>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <div class="small text-muted">Candidate Email</div>
+                        <div>{{ resume_record.candidate_email|default:"Not provided" }}</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="small text-muted">Uploaded At</div>
+                        <div>{{ resume_record.uploaded_at }}</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="small text-muted">Job ID</div>
+                        <div>#{{ resume_record.job.id }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Matched skills -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body">
+                <h3 class="h5 mb-3">Matched Skills</h3>
+                {% if result.matched_skills %}
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        {% for skill, freq in result.matched_skills %}
+                            <span class="badge bg-secondary skill-chip">
+                                {{ skill }} <span class="opacity-75">×{{ freq }}</span>
+                            </span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-2">
+                        No skills from your dictionary were found in this resume.
+                    </p>
+                {% endif %}
+
+                <h6 class="mt-3">Missing Skills (in JD but not in resume)</h6>
+                {% if result.missing_skills %}
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for skill in result.missing_skills %}
+                            <span class="badge bg-light text-danger border">
+                                {{ skill }}
+                            </span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">
+                        This resume covers all the skills mentioned in the JD (from the defined skill list).
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- JD and extracted resume text -->
+        <div class="accordion shadow-sm" id="detailsAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="headingJD">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#collapseJD" aria-expanded="true" aria-controls="collapseJD">
+                        View Job Description Used
+                    </button>
+                </h2>
+                <div id="collapseJD" class="accordion-collapse collapse show"
+                     aria-labelledby="headingJD" data-bs-parent="#detailsAccordion">
+                    <div class="accordion-body">
+                        <pre class="mb-0 small text-wrap">{{ resume_record.job.jd_text }}</pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="headingResume">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#collapseResume" aria-expanded="false" aria-controls="collapseResume">
+                        View Extracted Resume Text
+                    </button>
+                </h2>
+                <div id="collapseResume" class="accordion-collapse collapse"
+                     aria-labelledby="headingResume" data-bs-parent="#detailsAccordion">
+                    <div class="accordion-body">
+                        {% if result.resume_text %}
+                            <pre class="mb-0 small text-wrap">{{ result.resume_text }}</pre>
+                        {% else %}
+                            <p class="text-muted mb-0">
+                                No text could be extracted (likely a scanned PDF).
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-between">
+            <a href="{% url 'upload_resume' %}" class="btn btn-outline-secondary">
+                Evaluate Another Resume
+            </a>
+            <a href="{% url 'job_resumes' resume_record.job.id %}" class="btn btn-primary">
+                View All Resumes for This Job
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
